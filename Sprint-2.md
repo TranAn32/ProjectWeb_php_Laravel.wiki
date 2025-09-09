@@ -72,6 +72,7 @@ php artisan serve
 - `config/` → Cấu hình ứng dụng  
 - `artisan` → Công cụ CLI hỗ trợ (tạo model, controller, migration...)  
 
-
+-------------------------------------------------------------
+# User Story 2
 
  

@@ -33,8 +33,8 @@ WebBookingTravel là hệ thống quản lý & đặt tour du lịch (frontend +
 
 ## 4. Báo cáo Sprint
 - [Báo cáo Sprint 1](./Sprint-1-Report)
-- [Báo cáo Sprint 2](./Sprint-1-Report)
-- [Báo cáo Sprint 3](./Sprint-1-Report)
+- [Báo cáo Sprint 2](./Sprint-2-Report)
+- [Báo cáo Sprint 3](./Sprint-3-Report)
 
 
 

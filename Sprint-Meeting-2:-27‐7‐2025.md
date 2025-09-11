@@ -11,7 +11,6 @@
 - Blade Template Engine để tách HTML và logic.
 - Hỗ trợ Queue, Event, Notification, Authentication.
 
----
 
 ## 1.7 Cài đặt môi trường phát triển Laravel
 
@@ -53,7 +52,6 @@ DB_PASSWORD=
 - **Laravel Sail**: môi trường Docker cho Laravel.
 - **Valet (Mac)** hoặc **Laragon (Windows)**: môi trường dev nhanh gọn.
 
----
 
 ## 1.8 Cấu trúc code Laravel
 

@@ -1,23 +1,21 @@
 # WebBookingTravel
 
 ## Mục lục
-1. [Giới thiệu về dự án](#giới-thiệu-về-dự-án)
-2. [Công nghệ sử dụng](#công-nghệ-sử-dụng)
-3. [Phương pháp phát triển](#phương-pháp-phát-triển)
-4. [Chức năng hệ thống](#chức-năng-hệ-thống)
-5. [Product Backlog](#product-backlog)
-6. [Sprint Backlog](#sprint-backlog)
-7. [Thiết kế hệ thống](#thiết-kế-hệ-thống)
-8. [Hướng dẫn cài đặt & chạy](#hướng-dẫn-cài-đặt--chạy)
-9. [Sprint Review](#sprint-review)
-10. [Demo & Kết quả](#demo--kết-quả)
+1. [Giới thiệu về dự án](#1-giới-thiệu-về-dự-án)
+2. [Công nghệ sử dụng](#2-công-nghệ-sử-dụng)
+3. [Phương pháp phát triển](#3-phương-pháp-phát-triển)
+4. [Chức năng hệ thống](#4-chức-năng-hệ-thống)
+5. [Product Backlog](#5-product-backlog)
+6. [Sprint Backlog](#6-sprint-backlog)
+7. [Thiết kế hệ thống](#7-thiết-kế-hệ-thống)
+8. [Hướng dẫn cài đặt & chạy](#8-hướng-dẫn-cài-đặt--chạy)
+9. [Sprint Review](#9-sprint-review)
+10. [Demo & Kết quả](#10-demo--kết-quả)
 
----
 
 ## 1. Giới thiệu về dự án
 WebBookingTravel là hệ thống quản lý & đặt tour du lịch (frontend + admin) được xây dựng trên **Laravel**. Ứng dụng cho phép người dùng duyệt tour, lọc (nội địa/quốc tế, danh mục, điểm khởi hành), đặt chỗ và cho admin quản lý toàn bộ thông tin tour, người dùng, khuyến mãi, báo cáo.
 
----
 
 ## 2. Công nghệ sử dụng
 - **Backend**: Laravel 12 (PHP 8.2)
@@ -26,20 +24,16 @@ WebBookingTravel là hệ thống quản lý & đặt tour du lịch (frontend +
 - **Xác thực**: Guard Web (User), Guard Admin (Admin)
 - **Triển khai**: PHP Artisan Server (local), có thể mở rộng Docker/Cloud
 
----
 
 ## 3. Phương pháp phát triển
 - Mô hình **Agile/Scrum**, chia thành 9 Sprint.
 - Mỗi Sprint gồm: Lập kế hoạch, thực hiện, review và retrospective.
 
----
 
 ## 4. Sprint Review
-- [Sprint 1 Report](./Sprint-1-Report)
-- [Sprint 2 Report](./Sprint-2-Report)
-- [Sprint 3 Report](./Sprint-3-Report)
----
-
+- [Sprint 1 Report](./Sprint-Meeting-1:-19‐08‐2025)
+- [Sprint 2 Report](./Sprint-Meeting-2:-27‐08‐2025)
+- [Sprint 3 Report](./Sprint-Meeting-3:-09‐09‐2025)
 
 ## 5. Chức năng hệ thống
 - **Client**:
@@ -51,7 +45,6 @@ WebBookingTravel là hệ thống quản lý & đặt tour du lịch (frontend +
   - Hệ thống Media, Reports (placeholder)
   - Bảo mật bằng middleware, guard riêng
 
----
 
 ## 6. Product Backlog
 - Quản lý Tour (CRUD, lọc, phân trang)
@@ -60,12 +53,10 @@ WebBookingTravel là hệ thống quản lý & đặt tour du lịch (frontend +
 - UI/UX tối ưu
 
 
----
 
 ## 7. Sprint Backlog
 
 
----
 
 ## 8. Thiết kế hệ thống
 - **Kiến trúc tổng quan**: MVC + Service
@@ -74,7 +65,6 @@ WebBookingTravel là hệ thống quản lý & đặt tour du lịch (frontend +
   - Người dùng → Client → Laravel Controller → Service → Model → Database
   - Admin → Admin Panel → CRUD/Reports
 
----
 
 ## 9. Hướng dẫn cài đặt & chạy
 1. Clone / copy mã nguồn về máy
@@ -89,9 +79,6 @@ WebBookingTravel là hệ thống quản lý & đặt tour du lịch (frontend +
    - Client: `http://127.0.0.1:8000/`
    - Admin: `http://127.0.0.1:8000/admin`
 
-
-
----
 
 ## 10. Demo & Kết quả
 

@@ -1,4 +1,4 @@
-# User story 1: Module 1 - Giới thiệu PHP
+# User story 3: Module 1 - Giới thiệu PHP
 
 ## 1.6 Giới thiệu Laravel
 
@@ -81,5 +81,5 @@ example-app/
 - **database/migrations**: định nghĩa cấu trúc DB.
 
 -------------------------------------------------
-# User story 2:
+# User story 4:
 

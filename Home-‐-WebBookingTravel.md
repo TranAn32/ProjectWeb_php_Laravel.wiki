@@ -4,12 +4,12 @@
 1. [Giới thiệu về dự án](#1-giới-thiệu-về-dự-án)
 2. [Công nghệ sử dụng](#2-công-nghệ-sử-dụng)
 3. [Phương pháp phát triển](#3-phương-pháp-phát-triển)
-4. [Chức năng hệ thống](#4-chức-năng-hệ-thống)
-5. [Product Backlog](#5-product-backlog)
-6. [Sprint Backlog](#6-sprint-backlog)
-7. [Thiết kế hệ thống](#7-thiết-kế-hệ-thống)
-8. [Hướng dẫn cài đặt & chạy](#8-hướng-dẫn-cài-đặt--chạy)
-9. [Sprint Review](#9-sprint-review)
+4. [Sprint Review](#4-sprint-review)
+5. [Chức năng hệ thống](#5-chức-năng-hệ-thống)
+6. [Product Backlog](#6-product-backlog)
+7. [Sprint Backlog](#7-sprint-backlog)
+8. [Thiết kế hệ thống](#8-thiết-kế-hệ-thống)
+9. [Hướng dẫn cài đặt & chạy](#9-hướng-dẫn-cài-đặt--chạy)
 10. [Demo & Kết quả](#10-demo--kết-quả)
 
 
@@ -31,9 +31,9 @@ WebBookingTravel là hệ thống quản lý & đặt tour du lịch (frontend +
 
 
 ## 4. Sprint Review
-- [Sprint 1 Report](./Sprint-Meeting-1:-19‐08‐2025)
-- [Sprint 2 Report](./Sprint-Meeting-2:-27‐08‐2025)
-- [Sprint 3 Report](./Sprint-Meeting-3:-09‐09‐2025)
+- [Sprint Meeting 1](./Sprint-Meeting-1:-19‐08‐2025)
+- [Sprint Meeting 2](./Sprint-Meeting-2:-27‐08‐2025)
+- [Sprint Meeting 3](./Sprint-Meeting-3:-09‐09‐2025)
 
 ## 5. Chức năng hệ thống
 - **Client**:

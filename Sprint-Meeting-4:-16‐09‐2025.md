@@ -39,7 +39,36 @@ Trong **Laravel**, *Model* là một lớp (class) dùng để tương tác vớ
   - `created_at`, `updated_at` (TIMESTAMP)
 
 - **Đặc điểm**: Bảng này dùng chung cho cả admin, nhân viên và khách hàng (phân biệt bằng cột `role`).
-- cod
+- **Code**:
+  ```php
+  class User extends Authenticatable
+  {
+      protected $table = 'Users';
+      protected $primaryKey = 'userID';
+      public $timestamps = true;
+
+      protected $fillable = [
+          'userName',
+          'password',
+          'email',
+          'phoneNumber',
+          'address',
+          'gender',
+          'role',
+          'status',
+      ];
+
+      protected $hidden = [
+          'password',
+          'remember_token',
+      ];
+
+      public function bookings()
+      {
+          return $this->hasMany(Booking::class, 'userID', 'userID');
+      }
+  }
+  ```
 
 ### 2. Category
 
@@ -51,6 +80,39 @@ Trong **Laravel**, *Model* là một lớp (class) dùng để tương tác vớ
 
 - **Quan hệ**:
   - `Category hasMany Tour`
+- **Code**:
+  ```php
+  use Illuminate\Database\Eloquent\Model;
+
+  class Category extends Model
+  {
+      protected $table = 'Categories';
+      protected $primaryKey = 'categoryID';
+      public $timestamps = true;
+
+      protected $fillable = [
+          'categoryName',
+          'description',
+      ];
+
+      // Accessor to keep using $category->name in views
+      public function getNameAttribute()
+      {
+          return $this->categoryName;
+      }
+
+      // Accessor for $category->id compatibility
+      public function getIdAttribute()
+      {
+          return $this->categoryID;
+      }
+
+      public function tours()
+      {
+          return $this->hasMany(Tour::class, 'categoryID', 'categoryID');
+      }
+  }
+  ```
 
 ### 3. Tour
 
@@ -69,6 +131,53 @@ Trong **Laravel**, *Model* là một lớp (class) dùng để tương tác vớ
 
 - **Quan hệ**:
   - `Tour belongsTo Category`
+  - `Tour hasMany Booking`
+- **Code**:
+  ```php
+  use Illuminate\Database\Eloquent\Model;
+
+  class Tour extends Model
+  {
+      protected $table = 'Tours';
+      protected $primaryKey = 'tourID';
+      public $timestamps = true;
+
+      protected $fillable = [
+          'categoryID',
+          'title',
+          'description',
+          'departurePoint',
+          'image_path',
+          'tourType',
+          'priceAdult',
+          'priceChild',
+          'days',
+      ];
+
+      // Accessor to get first image from image_path
+      public function getFirstImageAttribute()
+      {
+          $images = is_string($this->image_path) ? json_decode($this->image_path, true) : $this->image_path;
+          return is_array($images) && !empty($images) ? $images[0] : null;
+      }
+
+      // Back-compat accessor for $tour->name
+      public function getNameAttribute()
+      {
+          return $this->title;
+      }
+
+      public function category()
+      {
+          return $this->belongsTo(Category::class, 'categoryID', 'categoryID');
+      }
+
+      public function bookings()
+      {
+          return $this->hasMany(Booking::class, 'tourID', 'tourID');
+      }
+  }
+  ```
 
 ### 4. Booking
 
@@ -88,5 +197,36 @@ Trong **Laravel**, *Model* là một lớp (class) dùng để tương tác vớ
   - `Booking belongsTo Tour`
   - `User hasMany Booking`
   - `Tour hasMany Booking`
+- **Code**:
+  ```php
+  use Illuminate\Database\Eloquent\Model;
+
+  class Booking extends Model
+  {
+      protected $table = 'Bookings';
+      protected $primaryKey = 'bookingID';
+      public $timestamps = true;
+
+      protected $fillable = [
+          'tourID',
+          'userID',
+          'adultCount',
+          'childCount',
+          'totalPrice',
+          'status',
+          'bookingDate',
+      ];
+
+      public function tour()
+      {
+          return $this->belongsTo(Tour::class, 'tourID', 'tourID');
+      }
+
+      public function user()
+      {
+          return $this->belongsTo(User::class, 'userID', 'userID');
+      }
+  }
+  ```
 
 

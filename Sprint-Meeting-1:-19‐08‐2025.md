@@ -270,3 +270,182 @@ echo $user->name;
 
 ---------------------------------------------------------------
 # User story 2:
+
+1. **Code các **
+```php
+#!/usr/bin/env php
+<?php
+/**
+ * test.php
+ * Thực hành các phần 1.2 (Cú pháp), 1.3 (Cấu trúc điều khiển), 1.4 (Hàm) của User Story 1.
+ * Chạy: php test.php [--age=20 --role=admin --name=An --a=2 --b=3 --optional=Hello --numbers=1,2,3,4]
+ * Nếu không truyền tham số sẽ dùng giá trị mặc định.
+ */
+
+declare(strict_types=1);
+
+// -------------------------
+// 1.2 CÚ PHÁP CƠ BẢN
+// -------------------------
+$name = 'An';           // string
+$age  = 25;             // int
+$isActive = true;       // bool
+$items = ['apple', 'banana']; // array
+
+$interpolated = "Tên: $name, tuổi: $age";       // Nội suy chuỗi
+$concatenated  = 'Tên: ' . $name . ', tuổi: ' . $age; // Nối chuỗi
+
+$heredoc = <<<EOT
+Ví dụ Heredoc
+Tên ở trên: $name
+EOT;
+
+$nowdoc = <<<'EOT'
+Ví dụ Nowdoc
+Biến không nội suy: $name
+EOT;
+
+// -------------------------
+// 1.3 CẤU TRÚC ĐIỀU KHIỂN
+// -------------------------
+function classifyAge(int $age): string
+{
+    if ($age >= 18) return 'Người lớn';
+    if ($age >= 13) return 'Thiếu niên';
+    return 'Trẻ em';
+}
+
+function demoConditionals(int $age, ?string $user): array
+{
+    $category = classifyAge($age);
+    $status   = ($age >= 18) ? 'adult' : 'minor';       // Ternary
+    $username = $user ?? 'guest';                       // Null coalescing
+    $matchResult = match ($status) {                    // match expression (PHP 8+)
+        'adult' => 'Đủ 18+',
+        'minor' => 'Chưa đủ 18',
+        default => 'Không rõ'
+    };
+    return compact('category', 'status', 'username', 'matchResult');
+}
+
+function demoLoops(int $n): array
+{
+    $for = [];
+    for ($i = 0; $i < $n; $i++) {
+        $for[] = $i;
+    }
+
+    $while = [];
+    $i = 0;
+    while ($i < $n) {
+        $while[] = $i++;
+    }
+
+    $doWhile = [];
+    $j = 0;
+    do {
+        $doWhile[] = $j;
+        $j++;
+    } while ($j < $n && $j < 1); // đảm bảo chạy ít nhất 1 lần
+
+    $fruits = ['apple', 'banana'];
+    $foreachOut = [];
+    foreach ($fruits as $index => $fruit) {
+        $foreachOut[] = "$index-$fruit";
+    }
+
+    return compact('for', 'while', 'doWhile', 'foreachOut');
+}
+
+// -------------------------
+// 1.4 HÀM
+// -------------------------
+function sum(int $a, int $b = 0): int
+{
+    return $a + $b;
+}
+function maybeString(?string $s): ?string
+{
+    return $s;
+}
+function addAll(int ...$numbers): int
+{
+    return array_sum($numbers);
+}
+
+$mul = function (int $a, int $b): int {
+    return $a * $b;
+};           // Anonymous function
+$sumArrow = fn(int $a, int $b): int => $a + $b;                      // Arrow function
+
+// -------------------------
+// ĐỌC THAM SỐ DÒNG LỆNH
+// -------------------------
+$opts = getopt('', [
+    'age::',
+    'role::',
+    'name::',
+    'a::',
+    'b::',
+    'optional::',
+    'numbers::'
+]);
+
+// Ghi đè giá trị mặc định nếu người dùng truyền
+if (isset($opts['name'])) $name = (string)$opts['name'];
+if (isset($opts['age']))  $age  = (int)$opts['age'];
+
+$a = isset($opts['a']) ? (int)$opts['a'] : 2;
+$b = isset($opts['b']) ? (int)$opts['b'] : 3;
+$optional = $opts['optional'] ?? null; // nullable
+$numbersInput = $opts['numbers'] ?? null;
+$numbers = [1, 2, 3];
+if ($numbersInput) {
+    $numbers = array_values(array_filter(array_map('intval', explode(',', $numbersInput)), fn($v) => $v !== 0 || $v === 0));
+}
+
+// Chạy các phần demo
+$conds = demoConditionals($age, $opts['name'] ?? null);
+$loop  = demoLoops(5);
+$sumVal = sum($a, $b);
+$mulVal = $mul($a, $b);
+$sumArrowVal = $sumArrow($a, $b);
+$maybeVal = maybeString($optional !== '' ? $optional : null);
+$variadic = addAll(...array_merge($numbers, [$a]));
+
+// -------------------------
+// IN KẾT QUẢ
+// -------------------------
+function title(string $t)
+{
+    echo "\n==== $t ====\n";
+}
+
+title('1.2 CÚ PHÁP');
+echo "$interpolated\n$concatenated\n";
+echo "Heredoc:\n$heredoc\n";
+echo "Nowdoc:\n$nowdoc\n";
+
+// var_dump ví dụ
+ob_start();
+var_dump($items);
+$dumpItems = trim(ob_get_clean());
+echo "Array items var_dump:\n$dumpItems\n";
+
+// Control structures
+title('1.3 CẤU TRÚC ĐIỀU KHIỂN');
+echo "Tuổi: $age => {$conds['category']} (status={$conds['status']}, match={$conds['matchResult']}, user={$conds['username']})\n";
+echo 'for:      ' . implode(',', $loop['for']) . "\n";
+echo 'while:    ' . implode(',', $loop['while']) . "\n";
+echo 'do-while: ' . implode(',', $loop['doWhile']) . "\n";
+echo 'foreach:  ' . implode(' | ', $loop['foreachOut']) . "\n";
+
+// Functions
+title('1.4 HÀM');
+echo "sum($a,$b) = $sumVal\n";
+echo "mul($a,$b) = $mulVal\n";
+echo "arrow sum($a,$b) = $sumArrowVal\n";
+echo 'maybeString(optional) = ' . ($maybeVal === null ? 'NULL' : $maybeVal) . "\n";
+echo 'addAll(numbers..., a) = ' . $variadic . "\n";
+
+```

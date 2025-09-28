@@ -271,7 +271,16 @@ echo $user->name;
 ---------------------------------------------------------------
 # User story 2:
 
-1. **Code các **
+### 1. **Chường trình demo:**
+
+Tạo file `test.php` trong thư mục dự án `example-app`, tạo các hàm, cấu trúc điều khiển, cú pháp... và chạy file `test.php`
+
+```bash
+cd example-app
+echo ^<?php > test.php
+php test.php
+```
+
 ```php
 <?php
 
@@ -442,4 +451,10 @@ echo "arrow sum($a,$b) = $sumArrowVal\n";
 echo 'maybeString(optional) = ' . ($maybeVal === null ? 'NULL' : $maybeVal) . "\n";
 echo 'addAll(numbers..., a) = ' . $variadic . "\n";
 
+
 ```
+### 2. **Kết quả chạy chương trình:**
+
+Kết quả chạy file `test.php`
+
+<img width="1166" height="700" alt="Screenshot 2025-09-28 233854" src="https://github.com/user-attachments/assets/dfafd42c-70d0-433d-8807-cfa84f5aa640" />

@@ -273,14 +273,8 @@ echo $user->name;
 
 1. **Code các **
 ```php
-#!/usr/bin/env php
 <?php
-/**
- * test.php
- * Thực hành các phần 1.2 (Cú pháp), 1.3 (Cấu trúc điều khiển), 1.4 (Hàm) của User Story 1.
- * Chạy: php test.php [--age=20 --role=admin --name=An --a=2 --b=3 --optional=Hello --numbers=1,2,3,4]
- * Nếu không truyền tham số sẽ dùng giá trị mặc định.
- */
+
 
 declare(strict_types=1);
 

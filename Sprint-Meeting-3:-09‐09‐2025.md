@@ -10,12 +10,6 @@ Ví dụ đơn giản:
 Route::get('/hello', function() { return 'Xin chào'; });
 ```
 
-Ví dụ dùng Controller + đặt tên:
-
-```php
-Route::get('/products/{id}', [ProductController::class,'show'])->name('products.show');
-```
-
 ## Các điểm chính
 
 1. HTTP method: `get` (lấy dữ liệu), `post` (gửi form/tạo), `put`/`patch` (cập nhật), `delete` (xóa).
@@ -24,6 +18,34 @@ Route::get('/products/{id}', [ProductController::class,'show'])->name('products.
 4. Middleware: Lớp lọc/bảo vệ chạy trước (auth, throttle...).
 5. Gom nhóm: `prefix`, `name`, `middleware` giúp tránh lặp khi có nhiều route cùng ngữ cảnh.
 
+## Code
+
+```php
+// Client routes
+Route::get('/', [HomeController::class, 'index'])->name('home');
+Route::get('/home', [HomeController::class, 'index']);
+Route::get('/tours', [ClientTourController::class, 'index'])->name('client.tours.index');
+Route::get('/tours/{id}', [ClientTourController::class, 'show'])->name('client.tours.show');
+Route::get('/category/{category}', [ClientTourController::class, 'category'])->name('client.tours.category');
+// Booking routes (client)
+Route::middleware(['auth:web'])->group(function () {
+    Route::get('/booking', [ClientTourController::class, 'index']); // keep legacy access to list via /booking
+});
+Route::middleware(['auth:web'])->group(function () {
+    Route::get('/bookings', [ClientBookingController::class, 'index'])->name('client.bookings.index');
+    Route::get('/booking/create', [ClientBookingController::class, 'create'])->name('client.booking');
+    Route::post('/booking', [ClientBookingController::class, 'store'])->name('client.booking.store');
+    Route::patch('/bookings/{id}/cancel', [ClientBookingController::class, 'cancel'])->name('client.bookings.cancel');
+});
+```
+
+## Demo 
+
+khi truy cập router `/tours` :
+
+<img width="1844" height="555" alt="image" src="https://github.com/user-attachments/assets/4cfa6ca2-3def-438a-b7a4-d3fffb69d715" />
+
+
 
 ----------------------------------------------------------------------------------------
 
@@ -31,7 +53,7 @@ Route::get('/products/{id}', [ProductController::class,'show'])->name('products.
 
 ## Controller là gì?
 
-Controller là “người điều phối”: nhận request (từ route), gọi Model / Service để xử lý nghiệp vụ, sau đó trả về phản hồi (View / JSON / redirect). Mục tiêu: giữ route gọn, gom logic theo chủ đề và tạo điểm mở rộng sạch sẽ.
+Controller là **người điều phối**: nhận request (từ route), gọi Model / Service để xử lý nghiệp vụ, sau đó trả về phản hồi (View / JSON / redirect). Mục tiêu: giữ route gọn, gom logic theo chủ đề và tạo điểm mở rộng sạch sẽ.
 
 Ví dụ :
 
@@ -94,4 +116,11 @@ public function index() {
 3. Tái sử dụng: `@include`, components cho các khối lặp.
 4. Phân trang: `{{ $list->links() }}` tạo sẵn HTML.
 5. Giảm logic: Chuẩn bị dữ liệu đầy đủ ở controller (ví dụ format số, gắn cờ trạng thái).
+
+## Demo
+
+Trang hiển thị tour khi truy cập `/tours/{id}`
+
+<img width="1825" height="6" alt="image" src="https://github.com/user-attachments/assets/87d8987b-cf0a-4055-9f3d-e63a66fa3cf5" />
+
 

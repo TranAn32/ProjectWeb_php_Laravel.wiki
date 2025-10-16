@@ -248,7 +248,10 @@ Trong **Laravel**, *Model* là một lớp (class) dùng để tương tác vớ
 
 - `php artisan migrate:status` → xem trạng thái các migration.
 
-## Code Migration Tours:
+## Code 
+
+**Migration `Tours`:**
+
 ```php
 return new class extends Migration {
     public function up(): void
@@ -275,6 +278,116 @@ return new class extends Migration {
 };
 
 ```
+
+**Migration `Users`:**
+
+```php
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration {
+    public function up(): void {
+        Schema::create('users', function (Blueprint $table) {
+            $table->increments('userID');
+            $table->string('userName', 50)->unique();
+            $table->string('password', 100);
+            $table->string('email', 100)->unique();
+            $table->string('phoneNumber', 20)->nullable();
+            $table->string('address', 200)->nullable();
+            $table->enum('gender', ['Male', 'Female', 'Other'])->nullable();
+            $table->enum('role', ['admin', 'staff', 'customer'])->default('customer');
+            $table->enum('status', ['Active', 'Inactive'])->default('Active');
+            $table->timestamp('created_at')->useCurrent();
+            $table->timestamp('updated_at')->useCurrent()->useCurrentOnUpdate();
+        });
+    }
+
+    public function down(): void {
+        Schema::dropIfExists('users');
+    }
+};
+```
+
+**Migration `Categories`:**
+
+```php 
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration {
+    public function up(): void {
+        Schema::create('categories', function (Blueprint $table) {
+            $table->increments('categoryID');
+            $table->string('categoryName', 100);
+            $table->text('description')->nullable();
+            $table->enum('type', ['domestic', 'international'])->default('domestic');
+            $table->string('imageURL', 255)->nullable();
+            $table->string('slug', 150)->unique()->nullable();
+            $table->enum('status', ['Active', 'Inactive'])->default('Active');
+            $table->integer('sort_order')->default(0);
+            $table->timestamp('created_at')->useCurrent();
+            $table->timestamp('updated_at')->useCurrent()->useCurrentOnUpdate();
+        });
+    }
+
+    public function down(): void {
+        Schema::dropIfExists('categories');
+    }
+};
+```
+
+**Migration `Booking`:**
+
+```php
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration {
+    public function up(): void {
+        Schema::create('bookings', function (Blueprint $table) {
+            $table->increments('bookingID');
+            $table->unsignedInteger('tourID');
+            $table->unsignedInteger('userID');
+
+            $table->timestamp('bookingDate')->useCurrent();
+            $table->date('departureDate');
+
+            $table->integer('numAdults');
+            $table->integer('numChildren')->default(0);
+
+            $table->decimal('totalPrice', 12, 2)->nullable();
+            $table->enum('status', ['Pending', 'Confirmed', 'Cancelled'])->default('Pending');
+            $table->enum('paymentStatus', ['Unpaid', 'Paid', 'Refunded'])->default('Unpaid');
+
+            $table->text('specialRequest')->nullable();
+
+            $table->foreign('tourID')
+                ->references('tourID')->on('tours')
+                ->onUpdate('cascade')
+                ->onDelete('cascade');
+
+            $table->foreign('userID')
+                ->references('userID')->on('users')
+                ->onUpdate('cascade')
+                ->onDelete('cascade');
+        });
+    }
+
+    public function down(): void {
+        Schema::dropIfExists('bookings');
+    }
+};
+```
+
 # User Story 10: Eloquent ORM
 
 ## Eloquent ORM là gì?

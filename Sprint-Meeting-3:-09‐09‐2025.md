@@ -121,6 +121,6 @@ public function index() {
 
 Trang hiển thị tour khi truy cập `/tours/{id}`
 
-<img width="1825" height="6" alt="image" src="https://github.com/user-attachments/assets/87d8987b-cf0a-4055-9f3d-e63a66fa3cf5" />
+<img width="1825" height="650" alt="image" src="https://github.com/user-attachments/assets/87d8987b-cf0a-4055-9f3d-e63a66fa3cf5" />
 
 

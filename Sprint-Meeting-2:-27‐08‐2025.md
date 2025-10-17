@@ -89,7 +89,7 @@ Dùng câu lệnh:
 ```bash
 composer create-project laravel/laravel example-app
 ```
-<img width="1919" height="600" alt="Screenshot 2025-09-28 212416" src="https://github.com/user-attachments/assets/6a4b824d-99c5-4c0a-bd79-d100457cade8" />
+<img width="80%" height="auto" alt="Screenshot 2025-09-28 212416" src="https://github.com/user-attachments/assets/6a4b824d-99c5-4c0a-bd79-d100457cade8" />
 
 2. **Chạy server phát triển:**
 ```bash
@@ -98,9 +98,9 @@ php artisan serve
 ```
 Và truy cập đường dẫn `http://127.0.0.1:8000` 
 
-<img width="1919" height="600" alt="Screenshot 2025-09-28 212514" src="https://github.com/user-attachments/assets/467973bb-8a42-44ed-8b3d-630f33007c20" />
+<img width="80%" height="auto" alt="Screenshot 2025-09-28 212514" src="https://github.com/user-attachments/assets/467973bb-8a42-44ed-8b3d-630f33007c20" />
 
 3. **Cấu hình dự án sau khi khởi tạo:**
-<img width="224" height="627" alt="Screenshot 2025-09-28 212533" src="https://github.com/user-attachments/assets/93f27735-c5e3-4dad-a4cc-493e5bc307a9" />
+<img width="80%" height="auto" alt="Screenshot 2025-09-28 212533" src="https://github.com/user-attachments/assets/93f27735-c5e3-4dad-a4cc-493e5bc307a9" />
 
 

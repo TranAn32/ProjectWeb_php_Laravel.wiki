@@ -681,3 +681,8 @@ $activeDomesticTours = Tour::active()->domestic()->get();
 6. **Maintainable**: Dễ thay đổi logic mà không ảnh hưởng SQL.
 
 Eloquent giúp chương trình WebBookingTravel quản lý dữ liệu tour, booking, user một cách hiệu quả và dễ bảo trì.
+
+## Sơ đồ database của hệ  được tạo bởi 
+
+<img width="1373" height="990" alt="Untitled" src="https://github.com/user-attachments/assets/d809ce0b-39c1-410d-ae5a-310e1190ff2a" />
+

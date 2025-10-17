@@ -41,7 +41,7 @@ Route::middleware(['auth:web'])->group(function () {
 
 ## Demo 
 
-khi truy cập router `/tours` :
+khi truy cập router `/tours` sẽ trả về tất cả các tours hiện có trong database:
 
 <img width="1844" height="555" alt="image" src="https://github.com/user-attachments/assets/4cfa6ca2-3def-438a-b7a4-d3fffb69d715" />
 
@@ -119,7 +119,7 @@ public function index() {
 
 ## Demo
 
-Trang hiển thị tour khi truy cập `/tours/{id}`
+Trang hiển thị tour khi truy cập `/tours/{id}`, trang sẽ hiển thị toàn bộ thông tin của một tours được Controller cung cấp dữ liệu:
 
 <img width="1825" height="650" alt="image" src="https://github.com/user-attachments/assets/87d8987b-cf0a-4055-9f3d-e63a66fa3cf5" />
 

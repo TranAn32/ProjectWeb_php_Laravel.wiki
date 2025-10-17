@@ -1,124 +1,235 @@
+# User Story 11: CRUD
 
-# User Story 11: CRUD  
+## 1. Mô tả
 
-## 1. Mô tả  
-Trong một hệ thống quản lý, thao tác CRUD (Create – Read – Update – Delete) là nền tảng cơ bản cho việc xử lý dữ liệu. Người dùng (thường là admin) cần có khả năng thêm mới, xem, chỉnh sửa và xóa dữ liệu trong hệ thống.  
+Trong hệ thống WebBookingTravel, thao tác CRUD (Create – Read – Update – Delete) là nền tảng cho admin quản lý Tours, Categories, Bookings. Admin có thể thêm mới, xem danh sách, chỉnh sửa và xóa dữ liệu qua giao diện web.
 
-## 2. Lý thuyết  
-- **Create**: Cho phép thêm bản ghi mới vào cơ sở dữ liệu.  
-- **Read**: Truy vấn và hiển thị dữ liệu đã lưu.  
-- **Update**: Cập nhật thông tin của bản ghi hiện có.  
-- **Delete**: Xóa bản ghi không cần thiết khỏi hệ thống.  
+## 2. Lý thuyết
 
-Trong Laravel, CRUD thường được triển khai bằng mô hình **MVC** với sự hỗ trợ của **Eloquent ORM**, **Migration**, **Resource Controller** và **Blade Template**.  
+-   **Create**: Thêm bản ghi mới (ví dụ: tạo tour mới).
+-   **Read**: Hiển thị danh sách với pagination.
+-   **Update**: Chỉnh sửa thông tin tour.
+-   **Delete**: Xóa tour không cần thiết.
+    Triển khai bằng Resource Controller, Eloquent, Blade forms với CSRF protection.
 
-## 3. Chi tiết kỹ thuật  
+## 3. Chi tiết kỹ thuật trong chương trình
 
-### Create  
-- **CSRF Protection**: Laravel sử dụng CSRF token (`@csrf`) trong form để ngăn chặn tấn công Cross-Site Request Forgery.  
-- **User Validation**: Trước khi thêm dữ liệu, Laravel cung cấp cơ chế validation đảm bảo dữ liệu hợp lệ.  
+### Create (Thêm mới)
+
+-   Sử dụng form với `@csrf`, validation trong controller.
+-   Ví dụ: Thêm tour trong `AdminTourController@store`.
+
+```php
+// routes/web.php
+Route::post('/admin/tours', [AdminTourController::class, 'store'])->name('admin.tours.store');
+
+// AdminTourController.php
+public function store(Request $request) {
+    $request->validate([
+        'title' => 'required|string|max:255',
+        'categoryID' => 'required|exists:categories,categoryID',
+        'images.*' => 'image|mimes:jpg,jpeg,png|max:2048',
+    ]);
+    $tour = Tour::create($request->all());
+    // Upload ảnh...
+    return redirect()->route('admin.tours.index')->with('success', 'Tour created');
+}
+```
 
 ```blade
-<form action="{{ route('products.store') }}" method="POST">
+<!-- resources/views/admin/tours/create.blade.php -->
+<form action="{{ route('admin.tours.store') }}" method="POST" enctype="multipart/form-data">
     @csrf
-    <input type="text" name="name" required>
-    <input type="number" name="price" required>
-    <button type="submit">Thêm sản phẩm</button>
+    <input type="text" name="title" required>
+    <select name="categoryID" required>
+        @foreach($categories as $cat)
+            <option value="{{ $cat->categoryID }}">{{ $cat->categoryName }}</option>
+        @endforeach
+    </select>
+    <input type="file" name="images[]" multiple>
+    <button type="submit">Thêm Tour</button>
 </form>
 ```
 
-```php
-$request->validate([
-    'name' => 'required|string|max:255',
-    'price' => 'required|numeric|min:0',
-]);
-```
+### Read (Xem danh sách)
 
-### Read  
-- Cho phép người dùng xem dữ liệu với **pagination**.  
-- **Authorization (quyền truy cập)** có thể được áp dụng để đảm bảo chỉ những người dùng có quyền mới được đọc dữ liệu.  
+-   Hiển thị với pagination, có thể lọc.
+-   Ví dụ: `AdminTourController@index`.
 
 ```php
-$products = Product::paginate(10);
-return view('products.index', compact('products'));
+public function index() {
+    $tours = Tour::with('category')->paginate(10);
+    return view('admin.tours.index', compact('tours'));
+}
 ```
-
-### Edit (Update)  
-- **CSRF Protection**: Form cập nhật dữ liệu cũng cần CSRF token.  
-- **User Validation**: Dữ liệu đầu vào được kiểm tra lại trước khi lưu thay đổi.  
 
 ```blade
-<form action="{{ route('products.update', $product->id) }}" method="POST">
-    @csrf
-    @method('PUT')
-    <input type="text" name="name" value="{{ $product->name }}" required>
-    <input type="number" name="price" value="{{ $product->price }}" required>
+<!-- resources/views/admin/tours/index.blade.php -->
+@foreach($tours as $tour)
+    <tr>
+        <td>{{ $tour->title }}</td>
+        <td>{{ $tour->category->categoryName }}</td>
+        <td><a href="{{ route('admin.tours.edit', $tour) }}">Sửa</a></td>
+    </tr>
+@endforeach
+{{ $tours->links() }}
+```
+
+### Update (Chỉnh sửa)
+
+-   Form edit với `@method('PUT')`.
+-   Ví dụ: `AdminTourController@update`.
+
+```php
+public function update(Request $request, Tour $tour) {
+    $request->validate([...]);
+    $tour->update($request->all());
+    return redirect()->route('admin.tours.index')->with('success', 'Updated');
+}
+```
+
+```blade
+<!-- resources/views/admin/tours/edit.blade.php -->
+<form action="{{ route('admin.tours.update', $tour) }}" method="POST">
+    @csrf @method('PUT')
+    <input type="text" name="title" value="{{ $tour->title }}" required>
     <button type="submit">Cập nhật</button>
 </form>
 ```
 
-### Delete  
-- Việc xóa bản ghi được bảo vệ bằng CSRF token.  
-- Cần có xác nhận (confirmation) để tránh xóa nhầm.  
+### Delete (Xóa)
+
+-   Form với `@method('DELETE')`, confirm.
+-   Ví dụ: `AdminTourController@destroy`.
+
+```php
+public function destroy(Tour $tour) {
+    $tour->delete();
+    return redirect()->back()->with('success', 'Deleted');
+}
+```
 
 ```blade
-<form action="{{ route('products.destroy', $product->id) }}" method="POST" onsubmit="return confirm('Bạn có chắc chắn muốn xóa?')">
-    @csrf
-    @method('DELETE')
+<form action="{{ route('admin.tours.destroy', $tour) }}" method="POST" onsubmit="return confirm('Xóa tour này?')">
+    @csrf @method('DELETE')
     <button type="submit">Xóa</button>
 </form>
 ```
 
+CRUD trong chương trình sử dụng Eloquent, validation, và toast notifications cho UX tốt.
+
 ---
 
-# User Story 12: Authentication  
+# User Story 12: Authentication
 
-## 1. Mô tả  
-Authentication (xác thực) là quá trình kiểm tra danh tính người dùng, đảm bảo chỉ những ai có tài khoản hợp lệ mới có thể truy cập hệ thống. Đây là một chức năng cốt lõi trong mọi ứng dụng web hiện đại.  
+## 1. Mô tả
 
-## 2. Lý thuyết  
-- **Authentication**: Kiểm tra “Ai đang đăng nhập?”.  
-- **Authorization**: Kiểm tra “Người đó có quyền gì?”.  
-- Trong Laravel, Authentication thường được triển khai thông qua:  
-  - **Guard**: Xác định phương thức xác thực (session, token).  
-  - **Provider**: Xác định nguồn dữ liệu người dùng (bảng `users`).  
-  - **Middleware `auth`**: Bảo vệ route.  
-  - **Package hỗ trợ**: Laravel Breeze, Jetstream, hoặc Fortify.  
+Authentication trong WebBookingTravel chia thành 2 guards: 'web' cho client (khách hàng) và 'admin' cho quản trị. Sử dụng logic custom, không dùng Laravel Breeze, với login/logout thủ công và validation qua service.
 
-## 3. Chi tiết kỹ thuật  
+## 2. Lý thuyết
 
-### Laravel Breeze  
-- Breeze cung cấp sẵn chức năng **đăng ký, đăng nhập, đăng xuất** với Blade/React/Vue.  
-- Cài đặt:  
-  ```bash
-  composer require laravel/breeze --dev
-  php artisan breeze:install
-  npm install && npm run dev
-  php artisan migrate
-  ```
+-   **Guards**: Laravel hỗ trợ multiple guards để phân biệt authentication contexts.
+-   **Custom Auth**: Thay vì package, tự implement login logic với validation.
+-   Bảo mật: CSRF, session, password hashing.
 
-### An toàn Session  
-- Laravel lưu thông tin đăng nhập trong **session**.  
-- Mỗi lần đăng nhập, Laravel tạo session ID duy nhất và thay đổi session ID khi cần để chống **session fixation attack**.  
-- Session có thể lưu trữ ở file, database hoặc Redis.  
+## 3. Chi tiết kỹ thuật trong chương trình
 
-### CRUD User → Validation  
-- Người dùng được quản lý thông qua bảng `users`.  
-- Khi tạo mới (đăng ký), hệ thống phải kiểm tra dữ liệu:  
-  - Email: duy nhất.  
-  - Password: đủ độ dài và được mã hóa (`bcrypt`).  
+### Guards Setup
+
+-   Trong `config/auth.php`, định nghĩa guards 'web' và 'admin' dùng cùng provider 'users' nhưng middleware khác nhau.
 
 ```php
-$request->validate([
-    'name' => 'required|string|max:255',
-    'email' => 'required|email|unique:users',
-    'password' => 'required|min:8|confirmed',
-]);
-
-User::create([
-    'name' => $request->name,
-    'email' => $request->email,
-    'password' => Hash::make($request->password),
-]);
+// config/auth.php
+'guards' => [
+    'web' => ['driver' => 'session', 'provider' => 'users'],
+    'admin' => ['driver' => 'session', 'provider' => 'users'],
+],
 ```
+
+### Client Authentication (Guard 'web')
+
+-   Controller: `App\Http\Controllers\Client\AuthController`
+-   Login: So sánh password plain (theo yêu cầu học tập), check role 'customer'.
+
+```php
+public function login(Request $request) {
+    $request->validate([
+        'email' => 'required|email',
+        'password' => 'required',
+    ]);
+    $user = User::where('email', $request->email)->first();
+    if ($user && $user->password === $request->password && $user->role === 'customer') {
+        Auth::guard('web')->login($user);
+        return redirect()->route('home');
+    }
+    return back()->withErrors(['login' => 'Invalid credentials']);
+}
+```
+
+-   Logout: Invalidate session, regenerate token.
+
+```php
+public function logout(Request $request) {
+    Auth::guard('web')->logout();
+    $request->session()->invalidate();
+    $request->session()->regenerateToken();
+    return redirect()->route('home');
+}
+```
+
+-   Routes: `Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth:web');`
+
+### Admin Authentication (Guard 'admin')
+
+-   Controller: `App\Http\Controllers\Admin\AuthController`
+-   Login: Sử dụng `AdminValidationService` để validate admin credentials.
+
+```php
+public function login(Request $request) {
+    $validation = AdminValidationService::validateAdminCredentials($request->email, $request->password);
+    if ($validation['valid']) {
+        Auth::guard('admin')->login($validation['user']);
+        return redirect()->route('admin.dashboard');
+    }
+    return back()->withErrors(['login' => $validation['message']]);
+}
+```
+
+-   Logout: Tương tự client nhưng guard 'admin'.
+
+```php
+public function logout(Request $request) {
+    Auth::guard('admin')->logout();
+    $request->session()->invalidate();
+    $request->session()->regenerateToken();
+    return redirect()->route('admin.login');
+}
+```
+
+-   Routes: Trong middleware group với `CheckAdmin`.
+
+### AdminValidationService
+
+-   Service để validate admin user và credentials.
+
+```php
+class AdminValidationService {
+    public static function validateAdminCredentials($email, $password) {
+        $admin = User::where('email', $email)->where('role', 'admin')->first();
+        if (!$admin || $admin->password !== $password) {
+            return ['user' => null, 'valid' => false, 'message' => 'Invalid'];
+        }
+        return ['user' => $admin, 'valid' => true, 'message' => ''];
+    }
+}
+```
+
+### Bảo mật
+
+-   CSRF: Tất cả forms dùng `@csrf`.
+-   Session: Lưu trong file/database, secure cookies trên production.
+-   Middleware: `auth:web` và `CheckAdmin` bảo vệ routes.
+
+Authentication custom giúp kiểm soát chặt chẽ cho 2 user types khác nhau.
+
 

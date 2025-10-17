@@ -9,293 +9,105 @@ Trong **Laravel**, *Model* là một lớp (class) dùng để tương tác vớ
 - Định nghĩa các **quy ước đặc biệt** như: tên bảng, khóa chính, timestamp.
 - Tách biệt rõ ràng giữa **business logic** và **cấu trúc dữ liệu**, giúp mã nguồn dễ bảo trì.
 
-> **Ví dụ**: Model `User` ánh xạ tới bảng `Users`. Khi gọi `$user->bookings`, Laravel sẽ tự động truy vấn dữ liệu từ bảng `Booking` nhờ quan hệ đã được định nghĩa.
+## Quy ước trong chương trình
 
-## Quy ước chung
-
-- **Tên bảng**: Dùng dạng số nhiều, viết hoa chữ cái đầu (ví dụ: `Users`, `Tours`, `Categories`).
-- **Khóa chính**: Không sử dụng `id` mặc định, mà lần lượt là `userID`, `tourID`, `categoryID`, v.v.
-- **Trong model cần khai báo**:
-  ```php
-  protected $table = 'Users';
-  protected $primaryKey = 'userID';
-  ```
-- Sử dụng `created_at` và `updated_at` làm timestamp mặc định của Laravel.
+-   **Tên bảng**: số nhiều, viết hoa đầu (Users, Tours, Categories).
+-   **Khóa chính**: Không dùng `id` mặc định, dùng `userID`, `tourID`, v.v.
+-   **Khai báo trong model**:
+    ```php
+    protected $table = 'Users';
+    protected $primaryKey = 'userID';
+    ```
 
 ## Các bảng chính
 
 ### 1. Users
 
-- **Cột chính**:
-  - `userID` (INT, PK, AUTO_INCREMENT)
-  - `userName` (VARCHAR, unique)
-  - `password` (VARCHAR, plaintext theo yêu cầu học tập)
-  - `email` (VARCHAR, unique)
-  - `phoneNumber` (VARCHAR)
-  - `address` (TEXT, nullable)
-  - `gender` (ENUM: 'Male', 'Female', 'Other')
-  - `role` (ENUM: 'admin', 'staff', 'customer', mặc định 'customer')
-  - `status` (ENUM: 'Active', 'Inactive')
-  - `created_at`, `updated_at` (TIMESTAMP)
+-   **Cột**: userID (PK), username, email, password, phone_number, address, gender, role, status.
+-   **Model**:
+    ```php
+    class User extends Authenticatable {
+        protected $table = 'users';
+        protected $primaryKey = 'user_id';
+        protected $fillable = ['username', 'email', 'password', 'phone_number', 'address', 'gender', 'role', 'status'];
+        public function getNameAttribute() { return $this->username; }
+        public function bookings() { return $this->hasMany(Booking::class, 'user_id', 'user_id'); }
+    }
+    ```
 
-- **Đặc điểm**: Bảng này dùng chung cho cả admin, nhân viên và khách hàng (phân biệt bằng cột `role`).
-- **Code**:
-  ```php
-  class User extends Authenticatable
-  {
-      protected $table = 'Users';
-      protected $primaryKey = 'userID';
-      public $timestamps = true;
+### 2. Categories
 
-      protected $fillable = [
-          'userName',
-          'password',
-          'email',
-          'phoneNumber',
-          'address',
-          'gender',
-          'role',
-          'status',
-      ];
+-   **Cột**: categoryID (PK), categoryName, description, type, imageURL, slug, status, sort_order.
+-   **Model**:
+    ```php
+    class Category extends Model {
+        protected $table = 'categories';
+        protected $primaryKey = 'categoryID';
+        protected $fillable = ['categoryName', 'description', 'type', 'imageURL', 'slug', 'status', 'sort_order'];
+        public function getNameAttribute() { return $this->categoryName; }
+        public function tours() { return $this->hasMany(Tour::class, 'categoryID', 'categoryID'); }
+    }
+    ```
 
-      protected $hidden = [
-          'password',
-          'remember_token',
-      ];
+### 3. Tours
 
-      public function bookings()
-      {
-          return $this->hasMany(Booking::class, 'userID', 'userID');
-      }
-  }
-  ```
+-   **Cột**: tourID (PK), categoryID (FK), title, description, image_path, images (JSON), prices (JSON), itinerary (JSON), pickupPoint, departurePoint, destinationPoint, hotels (JSON), status.
+-   **Model**:
+    ```php
+    class Tour extends Model {
+        protected $table = 'tours';
+        protected $primaryKey = 'tourID';
+        protected $fillable = ['categoryID', 'title', 'description', 'image_path', 'images', 'prices', 'itinerary', 'pickupPoint', 'departurePoint', 'destinationPoint', 'hotels', 'status'];
+        protected $casts = ['images' => 'array', 'prices' => 'array', 'itinerary' => 'array', 'hotels' => 'array'];
+        public function getNameAttribute() { return $this->title; }
+        public function getImagePathAttribute($value) { /* logic xử lý ảnh */ }
+        public function category() { return $this->belongsTo(Category::class, 'categoryID', 'categoryID'); }
+        public function bookings() { return $this->hasMany(Booking::class, 'tour_id', 'tourID'); }
+    }
+    ```
 
-### 2. Category
+### 4. Bookings
 
-- **Cột chính**:
-  - `categoryID` (INT, PK, AUTO_INCREMENT)
-  - `categoryName` (VARCHAR)
-  - `description` (TEXT, nullable)
-  - `created_at`, `updated_at` (TIMESTAMP)
+-   **Cột**: booking_id (PK), tour_id (FK), user_id (FK), booking_date, departure_date, num_adults, num_children, total_price, status, payment_status, special_request, pickup_point, phone_number.
+-   **Model**:
+    ```php
+    class Booking extends Model {
+        protected $table = 'bookings';
+        protected $primaryKey = 'booking_id';
+        protected $fillable = ['tour_id', 'user_id', 'booking_date', 'departure_date', 'num_adults', 'num_children', 'total_price', 'status', 'payment_status', 'special_request', 'pickup_point', 'phone_number'];
+        public function tour() { return $this->belongsTo(Tour::class, 'tour_id', 'tourID'); }
+        public function user() { return $this->belongsTo(User::class, 'user_id', 'user_id'); }
+    }
+    ```
 
-- **Quan hệ**:
-  - `Category hasMany Tour`
-- **Code**:
-  ```php
-  use Illuminate\Database\Eloquent\Model;
+---
 
-  class Category extends Model
-  {
-      protected $table = 'Categories';
-      protected $primaryKey = 'categoryID';
-      public $timestamps = true;
-
-      protected $fillable = [
-          'categoryName',
-          'description',
-      ];
-
-      // Accessor to keep using $category->name in views
-      public function getNameAttribute()
-      {
-          return $this->categoryName;
-      }
-
-      // Accessor for $category->id compatibility
-      public function getIdAttribute()
-      {
-          return $this->categoryID;
-      }
-
-      public function tours()
-      {
-          return $this->hasMany(Tour::class, 'categoryID', 'categoryID');
-      }
-  }
-  ```
-
-### 3. Tour
-
-- **Cột chính**:
-  - `tourID` (INT, PK, AUTO_INCREMENT)
-  - `categoryID` (INT, FK → Category.categoryID)
-  - `title` (VARCHAR)
-  - `description` (TEXT)
-  - `departurePoint` (VARCHAR)
-  - `image_path` (JSON hoặc VARCHAR, sử dụng accessor để lấy ảnh đầu tiên)
-  - `tourType` (ENUM: 'domestic', 'international')
-  - `priceAdult` (DECIMAL)
-  - `priceChild` (DECIMAL)
-  - `days` (INT)
-  - `created_at`, `updated_at` (TIMESTAMP)
-
-- **Quan hệ**:
-  - `Tour belongsTo Category`
-  - `Tour hasMany Booking`
-- **Code**:
-  ```php
-  use Illuminate\Database\Eloquent\Model;
-
-  class Tour extends Model
-  {
-      protected $table = 'Tours';
-      protected $primaryKey = 'tourID';
-      public $timestamps = true;
-
-      protected $fillable = [
-          'categoryID',
-          'title',
-          'description',
-          'departurePoint',
-          'image_path',
-          'tourType',
-          'priceAdult',
-          'priceChild',
-          'days',
-      ];
-
-      // Accessor to get first image from image_path
-      public function getFirstImageAttribute()
-      {
-          $images = is_string($this->image_path) ? json_decode($this->image_path, true) : $this->image_path;
-          return is_array($images) && !empty($images) ? $images[0] : null;
-      }
-
-      // Back-compat accessor for $tour->name
-      public function getNameAttribute()
-      {
-          return $this->title;
-      }
-
-      public function category()
-      {
-          return $this->belongsTo(Category::class, 'categoryID', 'categoryID');
-      }
-
-      public function bookings()
-      {
-          return $this->hasMany(Booking::class, 'tourID', 'tourID');
-      }
-  }
-  ```
-
-### 4. Booking
-
-- **Cột chính**:
-  - `bookingID` (INT, PK, AUTO_INCREMENT)
-  - `tourID` (INT, FK → Tour.tourID)
-  - `userID` (INT, FK → Users.userID)
-  - `adultCount` (INT)
-  - `childCount` (INT)
-  - `totalPrice` (DECIMAL)
-  - `status` (ENUM: 'Pending', 'Confirmed', 'Cancelled')
-  - `bookingDate` (DATE)
-  - `created_at`, `updated_at` (TIMESTAMP)
-
-- **Quan hệ**:
-  - `Booking belongsTo User`
-  - `Booking belongsTo Tour`
-  - `User hasMany Booking`
-  - `Tour hasMany Booking`
-- **Code**:
-  ```php
-  use Illuminate\Database\Eloquent\Model;
-
-  class Booking extends Model
-  {
-      protected $table = 'Bookings';
-      protected $primaryKey = 'bookingID';
-      public $timestamps = true;
-
-      protected $fillable = [
-          'tourID',
-          'userID',
-          'adultCount',
-          'childCount',
-          'totalPrice',
-          'status',
-          'bookingDate',
-      ];
-
-      public function tour()
-      {
-          return $this->belongsTo(Tour::class, 'tourID', 'tourID');
-      }
-
-      public function user()
-      {
-          return $this->belongsTo(User::class, 'userID', 'userID');
-      }
-  }
-  ```
 # User Story 9: Migration
 
 ## Migration là gì?
 
-- Trong **Laravel Framework**, **Migration** là một cơ chế cho phép **định nghĩa, quản lý và thay đổi cấu trúc cơ sở dữ liệu (Database Schema) bằng mã nguồn PHP** thay vì phải viết các câu lệnh SQL thủ công.
+**Migration** trong Laravel là cơ chế định nghĩa và thay đổi cấu trúc database bằng code PHP, thay vì SQL thủ công. Giống "version control" cho database.
 
-- Migration thường được ví như **“Version Control cho cơ sở dữ liệu”** (giống như Git đối với source code), giúp lập trình viên theo dõi, quản lý, và chia sẻ các thay đổi trong cơ sở dữ liệu một cách dễ dàng, đồng bộ và an toàn.
+## Lệnh Migration thường dùng
 
-## Lệnh Migration thường dùng: 
+-   `php artisan make:migration create_users_table` → tạo migration mới.
+-   `php artisan migrate` → chạy migrations chưa thực hiện.
+-   `php artisan migrate:rollback` → quay lại migration gần nhất.
+-   `php artisan migrate:fresh` → xóa DB và migrate lại.
 
-- `php artisan make:migration create_users_table` → tạo file migration mới.
+## Code Migration trong chương trình
 
-- `php artisan migrate` → chạy tất cả các migration chưa thực hiện.
-
-- `php artisan migrate:rollback` → quay lại migration gần nhất.
-
-- `php artisan migrate:fresh` → xóa toàn bộ DB và migrate lại từ đầu.
-
-- `php artisan migrate:status` → xem trạng thái các migration.
-
-## Code 
-
-**Migration `Tours`:**
+### Migration Users
 
 ```php
-return new class extends Migration {
-    public function up(): void
-    {
-        Schema::create('Users', function (Blueprint $table) {
-            $table->increments('userID');
-            $table->string('userName', 50)->unique();
-            $table->string('password', 100);
-            $table->string('email', 100)->unique();
-            $table->string('phoneNumber', 30)->nullable();
-            $table->string('address', 255)->nullable();
-            $table->enum('gender', ['Male', 'Female', 'Other'])->nullable();
-            $table->enum('role', ['admin', 'staff', 'customer'])->default('customer');
-            $table->enum('status', ['Active', 'Inactive'])->default('Active');
-            $table->rememberToken();
-            $table->timestamps();
-        });
-    }
-
-    public function down(): void
-    {
-        Schema::dropIfExists('Users');
-    }
-};
-
-```
-
-**Migration `Users`:**
-
-```php
-<?php
-
-use Illuminate\Database\Migrations\Migration;
-use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Support\Facades\Schema;
-
 return new class extends Migration {
     public function up(): void {
         Schema::create('users', function (Blueprint $table) {
-            $table->increments('userID');
-            $table->string('userName', 50)->unique();
-            $table->string('password', 100);
+            $table->increments('user_id');
+            $table->string('username', 50)->unique();
             $table->string('email', 100)->unique();
-            $table->string('phoneNumber', 20)->nullable();
+            $table->string('password', 100);
+            $table->string('phone_number', 20)->nullable();
             $table->string('address', 200)->nullable();
             $table->enum('gender', ['Male', 'Female', 'Other'])->nullable();
             $table->enum('role', ['admin', 'staff', 'customer'])->default('customer');
@@ -304,22 +116,13 @@ return new class extends Migration {
             $table->timestamp('updated_at')->useCurrent()->useCurrentOnUpdate();
         });
     }
-
-    public function down(): void {
-        Schema::dropIfExists('users');
-    }
+    public function down(): void { Schema::dropIfExists('users'); }
 };
 ```
 
-**Migration `Categories`:**
+### Migration Categories
 
-```php 
-<?php
-
-use Illuminate\Database\Migrations\Migration;
-use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Support\Facades\Schema;
-
+```php
 return new class extends Migration {
     public function up(): void {
         Schema::create('categories', function (Blueprint $table) {
@@ -331,90 +134,550 @@ return new class extends Migration {
             $table->string('slug', 150)->unique()->nullable();
             $table->enum('status', ['Active', 'Inactive'])->default('Active');
             $table->integer('sort_order')->default(0);
-            $table->timestamp('created_at')->useCurrent();
-            $table->timestamp('updated_at')->useCurrent()->useCurrentOnUpdate();
+            $table->timestamps();
         });
     }
-
-    public function down(): void {
-        Schema::dropIfExists('categories');
-    }
+    public function down(): void { Schema::dropIfExists('categories'); }
 };
 ```
 
-**Migration `Booking`:**
+### Migration Tours
 
 ```php
-<?php
+return new class extends Migration {
+    public function up(): void {
+        Schema::create('tours', function (Blueprint $table) {
+            $table->increments('tourID');
+            $table->unsignedInteger('categoryID');
+            $table->string('title');
+            $table->text('description');
+            $table->string('image_path')->nullable();
+            $table->json('images')->nullable();
+            $table->json('prices')->nullable();
+            $table->json('itinerary')->nullable();
+            $table->string('pickupPoint')->nullable();
+            $table->string('departurePoint');
+            $table->string('destinationPoint')->nullable();
+            $table->json('hotels')->nullable();
+            $table->enum('status', ['Active', 'Inactive'])->default('Active');
+            $table->timestamps();
+            $table->foreign('categoryID')->references('categoryID')->on('categories')->onDelete('cascade');
+        });
+    }
+    public function down(): void { Schema::dropIfExists('tours'); }
+};
+```
 
-use Illuminate\Database\Migrations\Migration;
-use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Support\Facades\Schema;
+### Migration Bookings
 
+```php
 return new class extends Migration {
     public function up(): void {
         Schema::create('bookings', function (Blueprint $table) {
-            $table->increments('bookingID');
-            $table->unsignedInteger('tourID');
-            $table->unsignedInteger('userID');
-
-            $table->timestamp('bookingDate')->useCurrent();
-            $table->date('departureDate');
-
-            $table->integer('numAdults');
-            $table->integer('numChildren')->default(0);
-
-            $table->decimal('totalPrice', 12, 2)->nullable();
+            $table->increments('booking_id');
+            $table->unsignedInteger('tour_id');
+            $table->unsignedInteger('user_id');
+            $table->timestamp('booking_date')->useCurrent();
+            $table->date('departure_date');
+            $table->integer('num_adults');
+            $table->integer('num_children')->default(0);
+            $table->decimal('total_price', 12, 2)->nullable();
             $table->enum('status', ['Pending', 'Confirmed', 'Cancelled'])->default('Pending');
-            $table->enum('paymentStatus', ['Unpaid', 'Paid', 'Refunded'])->default('Unpaid');
-
-            $table->text('specialRequest')->nullable();
-
-            $table->foreign('tourID')
-                ->references('tourID')->on('tours')
-                ->onUpdate('cascade')
-                ->onDelete('cascade');
-
-            $table->foreign('userID')
-                ->references('userID')->on('users')
-                ->onUpdate('cascade')
-                ->onDelete('cascade');
+            $table->enum('payment_status', ['Unpaid', 'Paid', 'Refunded'])->default('Unpaid');
+            $table->text('special_request')->nullable();
+            $table->string('pickup_point')->nullable();
+            $table->string('phone_number')->nullable();
+            $table->foreign('tour_id')->references('tourID')->on('tours')->onDelete('cascade');
+            $table->foreign('user_id')->references('user_id')->on('users')->onDelete('cascade');
         });
     }
-
-    public function down(): void {
-        Schema::dropIfExists('bookings');
-    }
+    public function down(): void { Schema::dropIfExists('bookings'); }
 };
 ```
+
+---
 
 # User Story 10: Eloquent ORM
 
 ## Eloquent ORM là gì?
 
-**Eloquent ORM** là **hệ thống Object Relational Mapping (ORM) tích hợp trong Laravel**, cung cấp một lớp **Active Record** để làm việc với cơ sở dữ liệu.
+**Eloquent ORM** là hệ thống ORM tích hợp Laravel, cung cấp Active Record pattern để tương tác database qua code PHP hướng đối tượng.
 
-Mỗi **model** Eloquent đại diện cho **một bảng** trong cơ sở dữ liệu, còn mỗi **instance (đối tượng)** của model tương ứng với **một dòng (record)** trong bảng.
+## Đặc điểm chính
 
-Nhờ Eloquent, lập trình viên có thể:
+-   Mapping model ↔ bảng.
+-   Quan hệ: hasOne, hasMany, belongsTo, belongsToMany.
+-   Accessors/Mutators xử lý dữ liệu.
+-   Truy vấn fluent, expressive.
 
-- Truy vấn dữ liệu (SELECT, INSERT, UPDATE, DELETE) thông qua cú pháp hướng đối tượng trong PHP.
+## Các Model và hàm trong chương trình
 
-- Quản lý và ánh xạ **quan hệ giữa các bảng** (one-to-one, one-to-many, many-to-many, …) dễ dàng.
+### User Model
 
-- Tận dụng cú pháp **expressive, fluent (mạch lạc, dễ đọc)** thay vì phải viết SQL thủ công.
+```php
+class User extends Authenticatable {
+    protected $table = 'users';
+    protected $primaryKey = 'user_id';
+    protected $fillable = ['username', 'email', 'password', 'phone_number', 'address', 'gender', 'role', 'status'];
+    public function getNameAttribute() { return $this->username; } // Accessor
+    public function bookings() { return $this->hasMany(Booking::class, 'user_id', 'user_id'); } // Quan hệ
+}
+```
 
-##  Đặc điểm chính
+**Ví dụ**: `$user->bookings` → lấy tất cả bookings của user.
 
-1. **Mapping bảng ↔ model**: mỗi model ánh xạ tới một bảng.
+### Category Model
 
-2. **Active Record pattern**: mỗi đối tượng model tương ứng với một bản ghi.
+```php
+class Category extends Model {
+    protected $table = 'categories';
+    protected $primaryKey = 'categoryID';
+    protected $fillable = ['categoryName', 'description', 'type', 'imageURL', 'slug', 'status', 'sort_order'];
+    public function getNameAttribute() { return $this->categoryName; }
+    public function tours() { return $this->hasMany(Tour::class, 'categoryID', 'categoryID'); }
+}
+```
 
-3. **Quan hệ rõ ràng**: hỗ trợ `hasOne`, `hasMany`, `belongsTo`, `belongsToMany`.
+**Ví dụ**: `$category->tours` → lấy tours thuộc category.
 
-4. **Truy vấn mạch lạc**: sử dụng các phương thức thay cho câu lệnh SQL.
+### Tour Model
 
-5. **Hỗ trợ Mutators & Accessors**: xử lý dữ liệu trước khi lưu hoặc trả về.
+```php
+class Tour extends Model {
+    protected $table = 'tours';
+    protected $primaryKey = 'tourID';
+    protected $casts = ['images' => 'array', 'prices' => 'array', 'itinerary' => 'array', 'hotels' => 'array'];
+    public function getNameAttribute() { return $this->title; }
+    public function getImagePathAttribute($value) { /* logic xử lý ảnh phức tạp */ }
+    public function category() { return $this->belongsTo(Category::class, 'categoryID', 'categoryID'); }
+    public function bookings() { return $this->hasMany(Booking::class, 'tour_id', 'tourID'); }
+}
+```
 
-6. **Tích hợp với Migration, Seeder, Factory**: dễ dàng xây dựng database hoàn chỉnh.
+**Ví dụ**: `$tour->image_path` → accessor trả về URL ảnh đầu tiên từ JSON.
 
+### Booking Model
+
+```php
+class Booking extends Model {
+    protected $table = 'bookings';
+    protected $primaryKey = 'booking_id';
+    protected $fillable = ['tour_id', 'user_id', 'booking_date', 'departure_date', 'num_adults', 'num_children', 'total_price', 'status', 'payment_status', 'special_request', 'pickup_point', 'phone_number'];
+    public function tour() { return $this->belongsTo(Tour::class, 'tour_id', 'tourID'); }
+    public function user() { return $this->belongsTo(User::class, 'user_id', 'user_id'); }
+}
+```
+
+**Ví dụ**: `$booking->tour->title` → lấy tên tour đã đặt.
+
+## Truy vấn Eloquent thường dùng
+
+-   **Eager Loading**: `Tour::with('category')->get()`
+-   **Query**: `Booking::where('status', 'Pending')->get()`
+-   **Pagination**: `Tour::paginate(12)`
+-   **Quan hệ**: `User::with('bookings')->find(1)`
+
+Eloquent giúp code sạch, bảo mật và dễ maintain.
+
+    protected $hidden = [
+        'password',
+        'remember_token',
+    ];
+
+    // Back-compat accessor: $user->name returns username
+    public function getNameAttribute()
+    {
+        return $this->username;
+    }
+
+    // Quan hệ: User hasMany Bookings
+    public function bookings()
+    {
+        return $this->hasMany(Booking::class, 'user_id', 'user_id');
+    }
+
+}
+
+````
+
+**Ví dụ sử dụng:**
+
+```php
+// Tìm user theo ID
+$user = User::find(1);
+
+// Lấy tất cả bookings của user
+$bookings = $user->bookings;
+
+// Tạo user mới
+$user = User::create([
+    'username' => 'john_doe',
+    'email' => 'john@example.com',
+    'password' => bcrypt('password'),
+    'role' => 'customer'
+]);
+
+// Query với điều kiện
+$activeUsers = User::where('status', 'Active')->get();
+````
+
+### 2. Category Model
+
+```php
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+
+class Category extends Model
+{
+    protected $table = 'categories';
+    protected $primaryKey = 'categoryID';
+    public $timestamps = true;
+
+    protected $fillable = [
+        'categoryName',
+        'description',
+        'type',
+        'imageURL',
+        'slug',
+        'status',
+        'sort_order',
+    ];
+
+    // Accessor: $category->name returns categoryName
+    public function getNameAttribute()
+    {
+        return $this->categoryName;
+    }
+
+    // Accessor: $category->id returns categoryID
+    public function getIdAttribute()
+    {
+        return $this->categoryID;
+    }
+
+    // Quan hệ: Category hasMany Tours
+    public function tours()
+    {
+        return $this->hasMany(Tour::class, 'categoryID', 'categoryID');
+    }
+}
+```
+
+**Ví dụ sử dụng:**
+
+```php
+// Lấy category với tours
+$category = Category::with('tours')->find(1);
+
+// Lấy tên category
+$name = $category->name; // sử dụng accessor
+
+// Lấy tất cả tours của category
+$tours = $category->tours;
+
+// Tạo category mới
+$category = Category::create([
+    'categoryName' => 'Du lịch biển',
+    'type' => 'domestic',
+    'status' => 'Active'
+]);
+```
+
+### 3. Tour Model
+
+```php
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+
+class Tour extends Model
+{
+    protected $table = 'tours';
+    protected $primaryKey = 'tourID';
+    public $timestamps = true;
+
+    protected $fillable = [
+        'categoryID',
+        'title',
+        'description',
+        'image_path',
+        'images',
+        'prices',
+        'itinerary',
+        'pickupPoint',
+        'departurePoint',
+        'destinationPoint',
+        'hotels',
+        'status',
+    ];
+
+    protected $casts = [
+        'created_at' => 'datetime',
+        'updated_at' => 'datetime',
+        'startDate'  => 'date',
+        'endDate'    => 'date',
+        'images'     => 'array',
+        'prices'     => 'array',
+        'itinerary'  => 'array',
+        'hotels'     => 'array',
+    ];
+
+    // Back-compat accessors
+    public function getNameAttribute()
+    {
+        return $this->title;
+    }
+
+    public function getIdAttribute()
+    {
+        return $this->tourID;
+    }
+
+    // Accessor phức tạp cho image_path
+    public function getImagePathAttribute($value)
+    {
+        // Logic xử lý ảnh từ JSON hoặc string
+        // ... (code đầy đủ như trong file)
+    }
+
+    // Accessors cho giá từ JSON
+    public function getPriceAdultAttribute()
+    {
+        $prices = $this->attributes['prices'] ?? null;
+        if ($prices) {
+            if (is_string($prices)) $prices = json_decode($prices, true);
+            if (is_array($prices) && isset($prices['adult'])) return (float)$prices['adult'];
+        }
+        return $this->attributes['priceAdult'] ?? null;
+    }
+
+    public function getPriceChildAttribute()
+    {
+        // Tương tự cho child price
+    }
+
+    // Quan hệ: Tour belongsTo Category
+    public function category()
+    {
+        return $this->belongsTo(Category::class, 'categoryID', 'categoryID');
+    }
+
+    // Quan hệ: Tour hasMany Bookings
+    public function bookings()
+    {
+        return $this->hasMany(Booking::class, 'tour_id', 'tourID');
+    }
+}
+```
+
+**Ví dụ sử dụng:**
+
+```php
+// Lấy tour với category và bookings
+$tour = Tour::with(['category', 'bookings'])->find(1);
+
+// Lấy giá người lớn
+$adultPrice = $tour->priceAdult; // sử dụng accessor
+
+// Lấy đường dẫn ảnh đầu tiên
+$image = $tour->image_path; // sử dụng accessor phức tạp
+
+// Lấy category của tour
+$category = $tour->category;
+
+// Lấy tất cả bookings của tour
+$bookings = $tour->bookings;
+
+// Query tours theo category
+$domesticTours = Tour::whereHas('category', function($q) {
+    $q->where('type', 'domestic');
+})->get();
+
+// Tạo tour mới
+$tour = Tour::create([
+    'categoryID' => 1,
+    'title' => 'Tour Phú Quốc 3 ngày',
+    'prices' => json_encode(['adult' => 5000000, 'child' => 3000000]),
+    'status' => 'Active'
+]);
+```
+
+### 4. Booking Model
+
+```php
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+
+class Booking extends Model
+{
+    protected $table = 'bookings';
+    protected $primaryKey = 'booking_id';
+    public $timestamps = false;
+
+    protected $fillable = [
+        'tour_id',
+        'user_id',
+        'booking_date',
+        'departure_date',
+        'num_adults',
+        'num_children',
+        'total_price',
+        'status',
+        'payment_status',
+        'special_request',
+        'pickup_point',
+        'phone_number',
+    ];
+
+    // Quan hệ: Booking belongsTo Tour
+    public function tour()
+    {
+        return $this->belongsTo(Tour::class, 'tour_id', 'tourID');
+    }
+
+    // Quan hệ: Booking belongsTo User
+    public function user()
+    {
+        return $this->belongsTo(User::class, 'user_id', 'user_id');
+    }
+}
+```
+
+**Ví dụ sử dụng:**
+
+```php
+// Lấy booking với tour và user
+$booking = Booking::with(['tour', 'user'])->find(1);
+
+// Lấy thông tin tour đã đặt
+$tour = $booking->tour;
+$tourName = $tour->title;
+
+// Lấy thông tin user đã đặt
+$user = $booking->user;
+$userName = $user->username;
+
+// Query bookings theo status
+$pendingBookings = Booking::where('status', 'Pending')->get();
+
+// Tạo booking mới
+$booking = Booking::create([
+    'tour_id' => 1,
+    'user_id' => 1,
+    'num_adults' => 2,
+    'total_price' => 10000000,
+    'status' => 'Pending'
+]);
+```
+
+## Các truy vấn Eloquent thường dùng trong chương trình
+
+### 1. Eager Loading (Nạp trước quan hệ)
+
+```php
+// Nạp tours với category
+$tours = Tour::with('category')->get();
+
+// Nạp bookings với tour và user
+$bookings = Booking::with(['tour', 'user'])->get();
+
+// Nạp nested relationships
+$tours = Tour::with(['category', 'bookings.user'])->get();
+```
+
+### 2. Query Builder
+
+```php
+// Lọc tours theo category type
+$domesticTours = Tour::whereHas('category', function($q) {
+    $q->where('type', 'domestic');
+})->get();
+
+// Lọc bookings theo user và status
+$userBookings = Booking::where('user_id', 1)
+    ->where('status', 'Confirmed')
+    ->orderBy('booking_date', 'desc')
+    ->get();
+
+// Đếm số lượng
+$totalBookings = Booking::where('status', 'Pending')->count();
+```
+
+### 3. Mutators và Accessors
+
+```php
+// Accessor: tự động format dữ liệu khi truy xuất
+public function getNameAttribute() {
+    return $this->username; // User model
+}
+
+public function getImagePathAttribute($value) {
+    // Logic phức tạp xử lý ảnh trong Tour model
+}
+
+// Mutator: xử lý dữ liệu trước khi lưu
+public function setPasswordAttribute($value) {
+    $this->attributes['password'] = bcrypt($value);
+}
+```
+
+### 4. Quan hệ và Eager Loading Constraints
+
+```php
+// Lấy categories có tours active
+$categories = Category::with(['tours' => function($q) {
+    $q->where('status', 'Active');
+}])->get();
+
+// Lấy users có bookings trong tháng này
+$users = User::with(['bookings' => function($q) {
+    $q->whereMonth('booking_date', now()->month);
+}])->get();
+```
+
+### 5. Pagination
+
+```php
+// Phân trang tours
+$tours = Tour::paginate(12); // 12 tours per page
+
+// Phân trang với relationships
+$tours = Tour::with('category')->paginate(10);
+```
+
+### 6. Scopes (Query Scopes)
+
+```php
+// Trong Tour model
+public function scopeActive($query) {
+    return $query->where('status', 'Active');
+}
+
+public function scopeDomestic($query) {
+    return $query->whereHas('category', function($q) {
+        $q->where('type', 'domestic');
+    });
+}
+
+// Sử dụng
+$activeDomesticTours = Tour::active()->domestic()->get();
+```
+
+## Lợi ích của Eloquent trong chương trình
+
+1. **Code sạch và dễ đọc**: Thay vì viết SQL phức tạp, sử dụng phương thức chuỗi.
+2. **Tự động xử lý quan hệ**: Dễ dàng truy xuất dữ liệu liên quan.
+3. **Bảo mật**: Tự động escape SQL injection.
+4. **Linh hoạt**: Hỗ trợ JSON fields, casting, accessors.
+5. **Performance**: Eager loading tránh N+1 queries.
+6. **Maintainable**: Dễ thay đổi logic mà không ảnh hưởng SQL.
+
+Eloquent giúp chương trình WebBookingTravel quản lý dữ liệu tour, booking, user một cách hiệu quả và dễ bảo trì.

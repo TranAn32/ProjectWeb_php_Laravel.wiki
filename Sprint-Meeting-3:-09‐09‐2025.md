@@ -46,7 +46,7 @@ Route::middleware(['auth:web'])->group(function () {
 
 khi truy cập router `/home` hoặc `/` chương trình sẽ chuyển người dùng đến giao diện trang `home`:
 
-<img width="1844" height="555" alt="image" src="https://github.com/user-attachments/assets/4cfa6ca2-3def-438a-b7a4-d3fffb69d715" />
+<img width="1862" height="683" alt="image" src="https://github.com/user-attachments/assets/6622e0aa-b154-4d16-810b-eb6b876ca547" />
 
 ---
 

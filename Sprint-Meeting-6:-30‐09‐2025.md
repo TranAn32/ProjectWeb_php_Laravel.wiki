@@ -71,7 +71,7 @@ DB_PASSWORD=your-secure-password-here
 
 Trong dự án, Aiven đảm bảo database production bền vững, không phụ thuộc local, và hỗ trợ high availability.
 
-## Sau khi kết nối thành công trên aiven sẽ hiển thị database đã khởi tạo ở chế độ `running`: 
+### Sau khi kết nối thành công trên Aiven, cơ sở dữ liệu đã khởi tạo sẽ được hiển thị ở trạng thái `Running`:
 
 <img width="100%" height="auto" alt="Screenshot 2025-10-17 214250" src="https://github.com/user-attachments/assets/5102ebb3-2b73-4003-a418-9bc1ee81a75e" />
 

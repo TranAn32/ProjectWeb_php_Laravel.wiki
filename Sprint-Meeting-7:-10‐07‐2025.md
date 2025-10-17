@@ -1,4 +1,4 @@
-## User Story 14: Phát triển Resful API trong laravel
+# User Story 14: Phát triển RESTful API trong Laravel
 
 ### 1. Miêu tả ( What is this ? )
 *RESTful API (Representational State Transfer API)* là một **kiến trúc phần mềm** dùng để thiết kế các **dịch vụ web** cho phép **các ứng dụng giao tiếp với nhau** thông qua **giao thức HTTP**.  
@@ -17,56 +17,119 @@ Laravel hỗ trợ mạnh mẽ cho việc xây dựng RESTful API nhờ vào cá
 | **Resource & Resource Collection** | Dùng để **định dạng dữ liệu trả về**, đảm bảo thống nhất cấu trúc API. |
 | **Middleware** | Dùng để bảo mật (ví dụ `auth:sanctum`), kiểm tra quyền truy cập, logging,… |
 
+## 2. Code
 
-### 2. Code
+### Routes API
 
-`Get` API để hiển thị một tour cụ thể theo ID
+```php
+// routes/api.php
+Route::prefix('v1')->group(function () {
+    Route::get('tours', [ApiTourController::class, 'index']);
+    Route::get('tours/{id}', [ApiTourController::class, 'show']);
+    Route::get('tours/destinations', [ApiTourController::class, 'destinations']);
+    Route::get('tours/departure-points', [ApiTourController::class, 'departurePoints']);
+    Route::get('categories', [ApiCategoryController::class, 'index']);
+});
+```
+
+### GET API để lấy danh sách tours
+
+```php
+// App\Http\Controllers\Api\TourController
+public function index()
+{
+    return response()->json($this->service->paginateWithRelations());
+}
+```
+
+### GET API để lấy tour cụ thể
 
 ```php
 public function show(int $id)
-    {
+{
+    $tour = $this->service->findDetailed($id);
+    abort_if(!$tour, 404);
+    return response()->json($tour);
+}
+```
+
+### GET API để lấy destinations
+
+```php
+public function destinations()
+{
+    return response()->json($this->service->destinations());
+}
+```
+
+## 3. Demo
+
+Truy cập `http://127.0.0.1:8000/api/v1/tours` trả về JSON danh sách tours với pagination.
+
+
+<img width="1862" height="578" alt="image" src="https://github.com/user-attachments/assets/e3126fd5-5b9d-47d8-9f70-1bcc0af9a1a3" />
+
+---
+
+# User Story 15: API Controller
+
+## 1. Mô tả
+
+API Controllers trong WebBookingTravel xử lý requests từ API endpoints, sử dụng Service để tách logic, trả về JSON responses.
+
+## 2. Code
+
+### ApiTourController
+
+```php
+<?php
+namespace App\Http\Controllers\Api;
+use App\Http\Controllers\Controller;
+use App\Services\TourService;
+
+class TourController extends Controller
+{
+    public function __construct(private TourService $service) {}
+
+    public function index() {
+        return response()->json($this->service->paginateWithRelations());
+    }
+
+    public function show(int $id) {
         $tour = $this->service->findDetailed($id);
         abort_if(!$tour, 404);
         return response()->json($tour);
     }
+
+    public function destinations() {
+        return response()->json($this->service->destinations());
+    }
+
+    public function departurePoints() {
+        return response()->json($this->service->departurePoints());
+    }
+}
 ```
 
-`Post` API để login
+### ApiCategoryController
 
 ```php
-public function login(Request $request)
-    {
-        $data = $request->validate([
-            'email' => ['required', 'email'],
-            'password' => ['required'],
-        ]);
+<?php
+namespace App\Http\Controllers\Api;
+use App\Http\Controllers\Controller;
+use App\Models\Category;
 
-        // Sử dụng service 
-        $result = AdminValidationService::validateAdminCredentials($data['email'], $data['password']);
-
-        if (!$result['valid']) {
-            return back()->withErrors(['email' => $result['message']])->onlyInput('email');
-        }
-
-        // Tất cả điều kiện OK - cho phép login
-        Auth::guard('admin')->login($result['user'], $request->boolean('remember'));
-        $request->session()->regenerate();
-
-        return redirect()->intended(route('admin.dashboard'));
+class CategoryController extends Controller
+{
+    public function index() {
+        return response()->json(Category::orderBy('categoryName')->get());
     }
+}
 ```
 
-### 3. Demo
+## 3. Demo
 
-Truy cập đường dẫn `http://127.0.0.1:8000/api/v1/tours` 
+-   `GET /api/v1/tours`: Trả JSON tours với relations.
+-   `GET /api/v1/categories`: Trả JSON categories.
 
-<img width="1862" height="578" alt="image" src="https://github.com/user-attachments/assets/e3126fd5-5b9d-47d8-9f70-1bcc0af9a1a3" />
-
-
-### User Story 15: API controller 
-
-+ Miêu tả
-
-+ code 
-
-+ Demo 
+<img width="1827" height="566" alt="image" src="https://github.com/user-attachments/assets/4fc5f5c6-e1d0-4ffd-b13f-42e616aec97d" />
